@@ -12,9 +12,14 @@
 <script>
 /* the game on its own address.
    Android reads the manifest and opens the game over the whole screen. An iPhone must not see it: there the icon on the home screen keeps the address of the page as it is, with the progress in it. */
-if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
-/* #s=... in the address brings the progress from another place, once. A player who is already farther here keeps what is here. */
-try{const m=/[#&]s=([\w-]+)/.exec(location.hash);if(m&&localStorage.qqi!=m[1].slice(-24)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),e=JSON.parse(localStorage.qq||'{}'),w=s=>(s.lvl||1)*1e3+Object.keys(s.cl||{}).length;if(o&&o.ver&&w(o)>w(e))localStorage.qq=JSON.stringify(o);localStorage.qqi=m[1].slice(-24)}}catch(e){}
+const KOA_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+if(!KOA_IOS){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+/* #s=... in the address brings the progress from another place, once. A player who is already farther here keeps what is here.
+   The icon on the home screen of an iPhone has an empty store of its own, but it receives a copy of the cookies of Safari: so in Safari the progress is also kept in a cookie of this folder, and a start without any progress reads it. */
+try{const un=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),w=s=>(s.lvl||1)*1e3+Object.keys(s.cl||{}).length,L=localStorage,put=o=>{if(o&&o.ver)L.qq=JSON.stringify(o)};
+ const k=/(?:^|; )koas=([\w-]+)/.exec(document.cookie);if(k&&!L.qq)put(un(k[1]));
+ const m=/[#&]s=([\w-]+)/.exec(location.hash);if(m&&L.qqi!=m[1].slice(-24)){const o=un(m[1]);if(w(o)>w(JSON.parse(L.qq||'{}')))put(o);L.qqi=m[1].slice(-24)}
+ if(KOA_IOS&&!navigator.standalone){let was='';const keep=()=>{const q=L.qq||'';if(q==was||!q)return;was=q;let b='';for(const c of new TextEncoder().encode(q))b+=String.fromCharCode(c);b=btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(b.length<3900)document.cookie='koas='+b+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age=31536000;samesite=lax'+(location.protocol=='https:'?';secure':'')};keep();setInterval(keep,4000)}}catch(e){}
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <style>
