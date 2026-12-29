@@ -2019,7 +2019,7 @@ const ix=o=>o.x0+(o.x-o.x0)*AL; // smooth place between two steps
 function camera(dt){const port=VH>VW,k=Math.min(dt,50)/1000;let tz=1,tx;if(ST){stCam(port);cam.sh*=Math.pow(.89,dt/16.67);return}
  if(menuCam==2){const w=[2720,2820,3450,3950][Math.max(TIR(S.k.hall),TIR(S.k.tow))]*(port?.82:1);tz=VW/w;tx=HX-70-1010-w/2+(port?380:0)+Math.sin(vT*.0016)*20}
  else if(menuCam){tz=port?.60:.42;tx=(port?80:-190)+Math.sin(vT*.0016)*55}
- else{const h=hero,hx=ix(h);let c=1e9;for(const q of W.castles)c=Math.min(c,q.x<hx?Math.max(0,hx-q.x-1100):q.x-hx);c=Math.min(c,Math.max(0,hx-HX));tz=lerp(1,.66,smooth((980-c)/520));if(isB()&&Math.abs(bossUp.x-hx)<900){const dr=bossUp.k=='dragon';tz=Math.min(tz,(dr?(bossUp.fy>40?.58:.66):PHN&&{lord:1,queen:1,sandk:1}[bossUp.k]?.75:.82)*(!PHN?1:scrH()<270?.87:dr?.91:.97))/* on a phone the heads stay under the panel */};if(al.length+en.length>18)tz=Math.min(tz,.88);if(port)tz*=.92;
+ else{const h=hero,hx=ix(h);let c=1e9;for(const q of W.castles)c=Math.min(c,q.x<hx?Math.max(0,hx-q.x-1100):q.x-hx);c=Math.min(c,Math.max(0,hx-HX));tz=lerp(1,.66,smooth((980-c)/520));if(isB()&&Math.abs(bossUp.x-hx)<900){const dr=bossUp.k=='dragon';tz=Math.min(tz,(dr?(bossUp.fy>40?.58:.66):PHN&&{lord:1,queen:1,sandk:1}[bossUp.k]?.75:.82)*(!PHN?1:scrH()<270?.87:dr?.91:.97))/* on a phone the heads stay under the panel */};{const e=mode=='w'&&en.find(o=>o.eh&&o.hp>0&&Math.abs(o.x-hx)<900);if(e)tz=Math.min(tz,(e.d.mnt?.73:.77)*(!PHN?1:scrH()<270?.9:1))}/* the heroes of the dead are tall: a little farther */if(al.length+en.length>18)tz=Math.min(tz,.88);if(port)tz*=.92;
   cam.la=lerp(cam.la,h.dir*.075+clamp(h.vx/395,-1,1)*.075,1-Math.exp(-k*1.7));let vw=VW/cam.z;tx=hx-vw*(.5-.07-cam.la);
   if(cine){const q=cine;if(q.ty=='intro'){const e=W.castles[0];tz=lerp(tz,.60,1-smooth(q.t/q.d))}
    if(q.ty=='boss'||q.ty=='fall'||q.ty=='win'){const b=q.o,a=smooth(q.t/50)*(1-smooth((q.t-q.d+46)/46)),bz=q.ty=='win'?.62:q.o.k=='dragon'?q.ty=='fall'?.70:.60:port?1:q.ty=='fall'?1.08:({beast:1,giant:1.12,lord:1.08,jarl:1.1,bonek:1.12,captain:1.08,deepk:1.04,queen:1.12})[q.o.k]||1.18;tz=lerp(tz,bz,a);vw=VW/cam.z;tx=lerp(tx,(b.x0!=null?ix(b):b.x)-vw*.5,a)}
@@ -2149,7 +2149,7 @@ function harpD(p,X,Y){const s=p.src,a=Math.atan2(p.y-p.py,p.x-p.px);if(s&&s.hp>0
 function boltD(b){x.globalCompositeOperation='lighter';for(const w of[13,3]){x.strokeStyle=w>5?'rgba(120,165,255,.5)':'#f2f6ff';x.lineWidth=w;x.globalAlpha=Math.min(1,b.l/9);x.beginPath();let X=b.x+60;const g=hy(b.x);x.moveTo(X,-900);for(let i=1;i<=15;i++){X=b.x+(1-i/15)*60+(rn(i+b.s+(b.l>>2))-.5)*62*(i<15);x.lineTo(X,-900+(900+g)*i/15)}x.stroke()}x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 function bar(X,Y,w,v,c,h=5){x.fillStyle='rgba(0,0,0,.72)';x.fillRect(X-w/2-1.5,Y-1.5,w+3,h+3);x.fillStyle=c;x.fillRect(X-w/2,Y,w*clamp(v,0,1),h);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X-w/2,Y,w*clamp(v,0,1),h*.4)}
 /* the name and the health of a champion */
-function champN(o){const X=ix(o),Y=hy(o.x)+o.z-(o.d.low?126:o.d.mnt?(o.eh?338:266):o.eh?232*o.s:184*o.s)-6;x.textAlign='center';x.font=`600 15px ${FNT}`;x.lineWidth=4;x.lineJoin='round';x.strokeStyle='rgba(10,5,3,.85)';x.strokeText(o.ch.n,X,Y-7);x.fillStyle=o.chx?'#ff9d7a':'#ffd98a';x.fillText(TL(o.ch.n),X,Y-7);o.eh?bar(X,Y,150,o.hp/o.max,'#d8622c',8):bar(X,Y,74,o.hp/o.max,'#d8622c',5)}
+function champN(o){const X=ix(o),Y=hy(o.x)+o.z-(o.d.low?126:o.d.mnt?(o.eh?338:266):o.eh?192*o.s:184*o.s)-6;x.textAlign='center';x.font=`600 15px ${FNT}`;x.lineWidth=4;x.lineJoin='round';x.strokeStyle='rgba(10,5,3,.85)';x.strokeText(o.ch.n,X,Y-7);x.fillStyle=o.chx?'#ff9d7a':'#ffd98a';x.fillText(TL(o.ch.n),X,Y-7);o.eh?bar(X,Y,150,o.hp/o.max,'#d8622c',8):bar(X,Y,74,o.hp/o.max,'#d8622c',5)}
 /* ---------- texts and bars over the world ---------- */
 const FNT='QG,Georgia,serif';
 function wrap(s,w){const o=[];let l='';for(const q of s.split(' ')){const n=l?l+' '+q:q;if(x.measureText(n).width>w&&l){o.push(l);l=q}else l=n}o.push(l);return o}
@@ -3055,7 +3055,7 @@ menuPage=function(){for(const k in pgN)delete pgN[k];shopBack='menu';const p=has
    The diary stays in the browser's own store (qqd). At the next start it goes to data/users/<id>/d<time>, which only this player can read.
    It holds steps, the size of the screen and the name of the browser, nothing about the person. */
 (()=>{
- const t0=Date.now(),me={t:t0,v:'1229-0145',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
+ const t0=Date.now(),me={t:t0,v:'1229-0152',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
  let old=null,db=null,id='',busy=0,again=0;try{old=JSON.parse(localStorage.qqd||'null')}catch(e){me.nostore=1}
  const put=()=>{try{localStorage.qqd=JSON.stringify(me)}catch(e){me.nostore=1}};
  const send=async d=>{await db.doc('data/users/'+id+'/d'+d.t).set(JSON.parse(JSON.stringify(d)))};
@@ -3128,7 +3128,7 @@ KOA_store.then(async c=>{if(!c)return;try{const ok=new Set(Object.keys(KOA.pv).m
  {let g={};const put=()=>{try{localStorage.qqg=JSON.stringify(g)}catch(e){}};try{g=JSON.parse(localStorage.qqg||'{}')}catch(e){}
   /* a page that starts again because the game was updated was not closed by the phone; the first start with this check gives back what such an update took */
   if(!g.v&&g.low>1){g.low=1;try{const s=JSON.parse(localStorage.qq);if(s.q===0){s.q=1;localStorage.qq=JSON.stringify(s)}}catch(e){}}
-  if(g.on&&g.v=='1229-0145'){g.low=Math.min(2,(g.low??1)+1);window.KOA_CUT=1}g.v='1229-0145';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
+  if(g.on&&g.v=='1229-0152'){g.low=Math.min(2,(g.low??1)+1);window.KOA_CUT=1}g.v='1229-0152';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
   document.addEventListener('visibilitychange',()=>on(document.hidden?0:1));addEventListener('pagehide',()=>on(0));addEventListener('pageshow',()=>on(1));
   window.KOA_BIG=q=>{g.low=window.KOA_LOW=q>1?0:Math.min(1,window.KOA_LOW);put()}}
  const bar=document.getElementById('lb');
