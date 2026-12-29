@@ -1198,7 +1198,7 @@ function slots(){const rows=[[],[],[],[],[],[]];for(const a of al)rows[a.d.row].
 function armyStep(){let g;if(W.fb&&order=='atk'){army.x+=clamp(W.fb.x-army.x,-330*DT,330*DT);return}const e_=near(en,Math.max(army.x-260,CX),1e9,q=>!q.rise&&q.x>army.x-60);
  if(order=='def'){const b=dfFront();g=b?b.x-58:CX+(DF?250:360)}else if(order=='hold')g=flagX;else if(order=='fol')g=hero.dead?army.x:hero.x-95*hero.dir;
  else g=clamp(Math.min(GC()?EX-150:mode=='w'?EX-WT.y:e_?1e9:WLD-900,e_?e_.x-130:1e9),CX+260,WLD-420);
- const d=g-army.x,v=(order=='fol'?430:order=='atk'?150*alWs():260)*DT;let nx=army.x+clamp(d*.06,-v,v);
+ const d=g-army.x,v=(order=='fol'?430:order=='atk'?(mode=='w'&&!hero.dead&&hero.x>army.x+260?260:150)*alWs():260)*DT;let nx=army.x+clamp(d*.06,-v,v);
  if(order=='atk'){ // the front never leaves its own soldiers behind, and new men do not stop the front
   nx=Math.max(army.x,nx);let f=-1e9,m=0,n=0;for(const a of al)if(!a.d.eng&&!a.d.mnt)f=Math.max(f,a.x-(a.ox||0));for(const a of al)if(!a.d.eng&&!a.d.mnt&&f-a.x+(a.ox||0)<700){m+=a.x-(a.ox||0);n++}
   if(n)nx=Math.min(nx,m/n+170);else nx=army.x+clamp(CX+260-army.x,-v*2,v*2)}
@@ -1521,8 +1521,10 @@ function sallyStep(){const s=W.sal;if(!s)return;s.t--;if(s.t>0){if(s.t%12==0)dus
 /* the first blow of a man who storms out of the gate throws the line back */
 function rushHit(o,t){if(!(o.rush>0)||t.hero||t.boss||t.d.eng||T-(o.rh||-99)<70)return;o.rh=T;t.kb+=sgn(t.x-o.x)*rr(9,14);if(!t.d.big){t.at=null;t.stun=.7;setSt(t,'stag','stag',.8)}dust(t.x,3)}
 /* 3. falling back */
-function fallBack(d,s){d=Math.min(d,(EX-CX)*.42);const f=Math.max(frontX(),army.x);W.fb={t:s*60,x:Math.max(CX+330,Math.min(f,army.x)-d)};W.mor=0;for(const a of al)if(!a.d.eng){a.foe=null;a.sf=null;a.sl=null}say('Your men fall back!','#ffb08a',150);play('horn',.5,{r:1.25})}
-function moraleStep(){if(W.fb){const b=W.fb;b.t--;if(order!='atk'||warcry>0||b.t<=0||!al.length)endFall();return}
+/* only a short step back: three or four seconds, never the whole way home (the player: with the order "Attack" they must not stand behind) */
+function fallBack(d,s){d=Math.min(d,420);s=Math.min(s,4.2);const f=Math.max(frontX(),army.x);W.fb={t:s*60,x:Math.max(CX+330,Math.min(f,army.x)-d)};W.mor=0;for(const a of al)if(!a.d.eng){a.foe=null;a.sf=null;a.sl=null}say('Your men fall back!','#ffb08a',150);play('horn',.5,{r:1.25})}
+function moraleStep(){if(mode=='w'){W.fb=null;return} // in the Waves nobody runs back: the order "Attack" always means forward (the player, 2026-12-29)
+ if(W.fb){const b=W.fb;b.t--;if(order!='atk'||warcry>0||b.t<=0||!al.length)endFall();return}
  if(W.fbc>0){W.fbc--;return}if(order!='atk'||T%15||!al.length||cine&&cine.lock||warcry>0)return;const f=frontX();if(f<CX+760)return;
  let A=0,N=0;for(const a of al)if(Math.abs(a.x-f)<620)A+=pwA(a);for(const e of en)if(e.hp>0&&!e.hid&&!(e.flee>0)&&e.x>f-320&&e.x<f+640)N+=pwE(e);
  if(!hero.dead&&Math.abs(hero.x-f)<520)A*=1.22;
@@ -2270,7 +2272,7 @@ const WVP=[{a:'The Last Evening'},
  {a:'The Red Dawn',t:.27,tv:.02,w:'ash',sky:'sk_f',lum:1.28,gr:[1.10,.93,.86]}];
 /* the numbers of the balance. p: strength of the dead, q: how many come, g: iron at the start, b: iron in a second, x: what the smithy makes of it, c: its prices, d: iron that the dead drop, l: health of the heroes of the dead, h: the blow of your hero (alone he must not win a wave), y: how near your army goes to their castle */
 const wvI=(P,n)=>{let i=0;while(i<P.length-2&&n>P[i+1][0])i++;const a=P[i],b=P[i+1];return a[1]+(b[1]-a[1])*clamp((n-a[0])/(b[0]-a[0]),0,1)};
-const WT={p:n=>wvI([[1,3],[4,4.8],[8,5.3],[12,5.55],[20,5.82],[30,5.85],[36,5.32],[42,5.22],[50,4.8]],n),q:n=>wvI([[1,1.6],[4,1.8],[10,1.42],[20,1.15],[30,1.02],[40,.86],[50,.76]],n),g:60,b:2,x:[1,1.4,1.9,2.5,3.2],c:[70,110,160,230],d:.55,l:[.62,.34,.32],h:4.6,y:560,f:{10:.74,18:.93,19:.91,20:.82,25:.93,16:.96,31:.88,36:.95,37:.90,38:.87,39:.94,46:.95,47:.9,48:.92}};
+const WT={p:n=>wvI([[1,3],[4,4.8],[8,5.3],[12,5.5],[20,5.7],[30,5.72],[36,5.2],[42,5.1],[50,4.7]],n),q:n=>wvI([[1,1.6],[4,1.8],[10,1.42],[20,1.15],[30,1.02],[40,.86],[50,.76]],n),g:60,b:2,x:[1,1.4,1.9,2.5,3.2],c:[70,110,160,230],d:.55,l:[.62,.34,.32],h:4.6,y:560,f:{10:.74,18:.93,19:.91,20:.82,25:.93,16:.96,31:.88,36:.95,37:.90,38:.87,39:.94,46:.95,47:.9,48:.92}};
 const wvR=n=>Math.floor((clamp(n,1,WVN)-1)/10),wvPow=n=>WT.p(n)*(WT.f[n]||1),wvCas=(n=wvN)=>Math.round(560+20*n+120*Z.k.wall);
 const wvLevel=n=>({...MODE_W,...WVP[wvR(n)],n:WVP[wvR(n)].a,s:wvLord(n)?wvLord(n).map(k=>E[k].n).join(', '):'',pow:wvPow(n),tok:n<8?2:n<20?3:4});
 /* who comes: [first wave, kind, how strong he counts] */
@@ -2607,7 +2609,7 @@ function over(wt,vt){if(frameN%20==1){const e=$(scrH()>scrW()?'tl':'tc');hudB=(e
  const tY=PHN||isB()&&!lk&&bossUp.st!='intro'?0:scrH()<520?-22:-34; // without a boss bar the words can stand higher, away from the fighters
  const aW=Math.min(VW*.56,hudA[1]-hudA[0]),aX=L=>{if(!PHN)return VW/2;const w=Math.max(...L.map(l=>x.measureText(l).width))/2;return clamp(VW/2,hudA[0]+w,hudA[1]-w)};if(textT>0&&!ci){textT--;x.globalAlpha=Math.min(1,textT/25);const fs=PHN?Math.max(20,16*VH/scrH()):Math.min(24,VW*.045)*(port?1.1:1);x.font=`600 ${fs}px ${FNT}`;x.lineWidth=4.5;x.strokeStyle='rgba(0,0,0,.78)';const Y=PHN?top+fs-4:top+58+tY;const L=wrap(TL(text),PHN?aW:VW*.9),X=aX(L);L.forEach((l,i)=>{x.strokeText(l,X,Y+i*fs*1.15);x.fillStyle=textC;x.fillText(l,X,Y+i*fs*1.15)});x.globalAlpha=1}
  if(hintT>0&&!ci&&!(PHN&&textT>0)){hintT--;const fs=PHN?Math.max(17,13.5*VH/scrH()):Math.min(20,VW*.04)*(port?1.15:1),al_=Math.min(1,hintT/18);x.font=`500 ${fs}px ${FNT}`;const L=wrap(TL(hint),PHN?aW:Math.min(620,VW*.86)),w=Math.max(...L.map(l=>x.measureText(l).width))+70,Y=PHN?top+fs-4:top+(low_?68:port&&isB()?80:96)+tY;x.globalAlpha=al_;const X=aX(L);if(PHN)plate(X,Y-fs,w*1.2,L.length*fs*1.25+4,.62);else{plate(VW/2,Y-fs-6,w*1.25,L.length*fs*1.25+18,.78);x.fillStyle='#c79a45';x.fillRect(VW/2-w*.34,Y-fs-6,w*.68,1);x.fillRect(VW/2-w*.34,Y-fs+11+L.length*fs*1.25,w*.68,1)}x.fillStyle='#f1e4c8';L.forEach((l,i)=>x.fillText(l,X,Y+i*fs*1.25));x.globalAlpha=1}
- if(combo>2&&!lk){x.textAlign=PHN?'left':'right';x.font=`700 ${PHN?19*VH/scrH():28*fs0}px ${FNT}`;x.fillStyle='#ffd98a';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=5;const s=TL(combo+' hits');const X=PHN?($('tl').offsetLeft+3)*VH/scrH():VW-(low_?225:24),Y=PHN?70*VH/scrH():top+(low_?74:52);x.strokeText(s,X,Y);x.fillText(s,X,Y)}
+ if(combo>2&&!lk){x.textAlign=PHN?'left':'right';x.font=`700 ${PHN?19*VH/scrH():28*fs0}px ${FNT}`;x.fillStyle='#ffd98a';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=5;const s=TL(combo+' hits');const sg_=PHN&&$('sg'),X=PHN?(sg_.offsetWidth&&sg_.offsetLeft<99?sg_.offsetLeft+sg_.offsetWidth+8:$('tl').offsetLeft+3)*VH/scrH():VW-(low_?225:24),Y=PHN?70*VH/scrH():top+(low_?74:52);x.strokeText(s,X,Y);x.fillText(s,X,Y)}
  if(hero.dead&&!ended){x.textAlign='center';x.font=`600 24px ${FNT}`;x.fillStyle='#ffb79a';x.fillText(TL('You return in '+Math.ceil(hero.dead/60)),VW/2,VH*.5)}
  if(!hero.dead&&hero.hp<hero.max*.28){const q=.5+.5*Math.sin(vT*.12);if(!GLOW.hurt)GLOW.hurt=mk(256,144,c=>{const g=c.createRadialGradient(128,72,60,128,72,150);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,'rgba(150,6,0,.8)');c.fillStyle=g;c.fillRect(0,0,256,144)});x.globalAlpha=.5+.3*q;x.drawImage(GLOW.hurt,0,0,VW,VH);x.globalAlpha=1}
  // small arrow: where enemies are when they are not on the screen
@@ -3520,7 +3522,7 @@ menuPage=function(){for(const k in pgN)delete pgN[k];shopBack='menu';const p=has
    The diary stays in the browser's own store (qqd). At the next start it goes to data/users/<id>/d<time>, which only this player can read.
    It holds steps, the size of the screen and the name of the browser, nothing about the person. */
 (()=>{
- const t0=Date.now(),me={t:t0,v:'1229-1127',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
+ const t0=Date.now(),me={t:t0,v:'1229-1259',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
  let old=null,db=null,id='',busy=0,again=0;try{old=JSON.parse(localStorage.qqd||'null')}catch(e){me.nostore=1}
  const put=()=>{try{localStorage.qqd=JSON.stringify(me)}catch(e){me.nostore=1}};
  const send=async d=>{await db.doc('data/users/'+id+'/d'+d.t).set(JSON.parse(JSON.stringify(d)))};
@@ -3593,7 +3595,7 @@ KOA_store.then(async c=>{if(!c)return;try{const ok=new Set(Object.keys(KOA.pv).m
  {let g={};const put=()=>{try{localStorage.qqg=JSON.stringify(g)}catch(e){}};try{g=JSON.parse(localStorage.qqg||'{}')}catch(e){}
   /* a page that starts again because the game was updated was not closed by the phone; the first start with this check gives back what such an update took */
   if(!g.v&&g.low>1){g.low=1;try{const s=JSON.parse(localStorage.qq);if(s.q===0){s.q=1;localStorage.qq=JSON.stringify(s)}}catch(e){}}
-  if(g.on&&g.v=='1229-1127'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-1127';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
+  if(g.on&&g.v=='1229-1259'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-1259';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
   document.addEventListener('visibilitychange',()=>on(document.hidden?0:1));addEventListener('pagehide',()=>on(0));addEventListener('pageshow',()=>on(1));
   window.KOA_BIG=q=>{g.low=window.KOA_LOW=q>1?0:Math.min(1,window.KOA_LOW);put()}}
  const bar=document.getElementById('lb');
