@@ -189,7 +189,8 @@ label{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:12px;f
 html,body{overscroll-behavior:none}body{position:fixed;inset:0}
 /* turned by 90 degrees: the left side of the picture is the upper side of the phone */
 .rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
-.rot body{inset:0 auto auto 0;width:var(--w);height:var(--h);transform-origin:0 0;transform:translateX(var(--W)) rotate(90deg)}
+.rot body,.big body{inset:0 auto auto 0;width:var(--w);height:var(--h);transform-origin:0 0;transform:scale(var(--z))}.rot body{transform:translateX(var(--W)) rotate(90deg) scale(var(--z))}
+.big:not(.rot){--sl:calc(env(safe-area-inset-left,0px)/var(--z));--sr:calc(env(safe-area-inset-right,0px)/var(--z));--st:calc(env(safe-area-inset-top,0px)/var(--z));--sb:calc(env(safe-area-inset-bottom,0px)/var(--z))}
 #nonet{position:fixed;inset:0;z-index:12;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:#0b0809f2;text-align:center}#nonet p{margin:0;font-size:22px;color:#f0cf86}#nonet .b{width:auto;min-width:210px;justify-content:center}
 /* A phone has little memory for graphics. A glow that moves is drawn again 60 times a second at three times the size, and it closed the page on an iPhone
    (2026-12-28). So on the phone nothing in the pages glows or moves for ever, no filter is used, and a layer that is not seen is taken away. */
@@ -250,7 +251,7 @@ h1,#ld h1{animation:none!important;filter:none!important}
 .ph .mkx{min-height:0;min-width:0;padding:8px 10px;display:flex;flex-direction:column;gap:5px}.mh_{flex:1 1 0;min-height:0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:9px}.mh_>div{min-height:0}.mh_>div:last-child{display:grid;grid-template-rows:auto minmax(0,1fr)}.ph .mkp{float:none;margin:0;width:86px;height:min(100%,100px)}.ph .mkp img{display:block}.ph .mkx h3{margin:0;font-size:19px;line-height:1.200}.ph .mkx p{margin:0;font-size:15px;line-height:1.180}.ph .tgs{margin:0;flex:none;flex-wrap:nowrap;font-size:13.5px;max-height:44px}.ph .tg{font-size:1em;padding:1px 6px;white-space:nowrap}.sbs{flex:none}.ph .sb{font-size:13.5px;line-height:1.250;grid-template-columns:92px minmax(0,1fr) 46px;gap:7px}.ph .sb i{height:7px}.ph .slots{position:static;flex:none;display:flex;gap:6px}.ph .slots span{width:34px;height:34px}
 .ph .go{flex:none;display:flex;gap:6px}.ph .go .b{flex:1 1 0;margin:0;height:44px;padding:2px 7px;font-size:16px}.ph .fg_{flex-wrap:wrap;align-content:center;gap:1px 6px;border-top:1px solid #000}.ph .fg_ .fw{line-height:1.100}.ph .fg_ .pp{gap:3px}.ph .fg_ .pp i{width:9px;height:5px}
 /* book, letters, films */
-.bok .bd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bkr,.ls_,.dg{min-height:0;min-width:0}.ph .bk{min-width:0;min-height:0;padding:0;overflow:hidden}.ph .bk img{width:100%;height:100%;object-fit:cover;display:block}
+.bok .bd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bkr,.ls_,.dg{min-height:0;min-width:0}.ph .bk{aspect-ratio:auto;min-width:0;min-height:0;padding:0;overflow:hidden}.ph .bk img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .bkp{min-height:0;margin:0;padding:8px 10px;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.500fr);gap:10px;position:relative;top:auto}.ph .ph_{min-height:0;overflow:hidden;border-radius:4px;background:radial-gradient(at 50% 40%,#5a4a3e,#171214 80%)}.ph .ph_ img{width:100%;height:100%;object-fit:contain;display:block}.ph .bkp.un img{opacity:.13}.ph .bkp .fit{font-size:15.5px}.ph .bkp p{font-size:1em}.ph .bkp h3{font-size:1.250em}.ph .bkp .tip b{display:block}
 .ph .ltr{min-height:0;min-width:0;margin:0;padding:8px 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2px;overflow:hidden;transform:none}.ph .ltr p{margin:0;font-size:16px}.ph .lvc{min-width:0;min-height:0;padding:0 0 4px;display:grid;grid-template-rows:minmax(0,1fr) auto}.ph .lvc img{height:100%;aspect-ratio:auto;margin:0;min-height:0}.ph .lvc b{font-size:15px;line-height:1.350;padding:0 5px}
 /* deeds */
@@ -327,6 +328,7 @@ h1,#ld h1{animation:none!important;filter:none!important}
 </style>
 <script>/* ---------- PHONE VERSION: the game always lies on its side ----------
    When the phone stands upright the whole page is turned by 90 degrees, so nobody has to change a setting and no note is shown.
+   A tablet (an iPad) has a much bigger screen: there the whole page is drawn bigger (KOA_Z times), so buttons and letters keep a good size for the hand and nothing looks lost.
    The rules of the page that ask for the screen size (@media) are kept in <style class="mq" data-q="..."> and answered here with the turned size. */
 (()=>{
  const real=q=>matchMedia(q).matches,coarse=real('(pointer:coarse)'),R=document.documentElement;
@@ -334,8 +336,8 @@ h1,#ld h1{animation:none!important;filter:none!important}
   switch(k){case'min-width':return w>=n;case'max-width':return w<=n;case'min-height':return h>=n;case'max-height':return h<=n;case'min-aspect-ratio':return w/h>=r;case'max-aspect-ratio':return w/h<=r;case'orientation':return(v=='portrait')==(h>=w);default:return real('('+k+':'+v+')')}};
  const ask=(q,w,h)=>q.split(',').some(p=>p.split(/\band\b/).every(c=>one(c,w,h)));
  let last='';
- const fit=()=>{const W=innerWidth,H=innerHeight,rot=coarse&&H>W,w=rot?H:W,h=rot?W:H,key=W+'x'+H;if(key==last)return;last=key;window.KOA_ROT=rot;
-  R.style.setProperty('--vw',w/100+'px');R.style.setProperty('--vh',h/100+'px');R.style.setProperty('--W',W+'px');R.style.setProperty('--w',w+'px');R.style.setProperty('--h',h+'px');R.classList.toggle('rot',rot);
+ const fit=()=>{const W=innerWidth,H=innerHeight,rot=coarse&&H>W,a=rot?W:H,z=coarse&&a>520?Math.max(1,Math.min(a/470,(rot?H:W)/664)):1,w=(rot?H:W)/z,h=a/z,key=W+'x'+H;if(key==last)return;last=key;window.KOA_ROT=rot;window.KOA_Z=z;
+  R.style.setProperty('--vw',w/100+'px');R.style.setProperty('--vh',h/100+'px');R.style.setProperty('--W',W+'px');R.style.setProperty('--w',w+'px');R.style.setProperty('--h',h+'px');R.style.setProperty('--z',z);R.classList.toggle('rot',rot);R.classList.toggle('big',z>1);
   for(const e of document.querySelectorAll('style.mq'))e.media=ask(e.dataset.q,w,h)?'all':'not all'};
  fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{setTimeout(fit,60);setTimeout(fit,400)});window.KOA_FIT=fit;
  /* a slider on a turned page does not understand the finger, so its value is counted here */
@@ -367,7 +369,7 @@ const rn=i=>(Math.sin(i*127.1)*43758.5%1+1)%1,smooth=t=>{t=clamp(t,0,1);return t
 const D=window.KOA; // pictures and sounds, stored inside this file
 /* the phone version (tools/phone.py) always lies on its side: when the phone stands, phone/turn.js turns the whole page by 90 degrees.
    scrW, scrH: size of the picture for the player. evX, evY: place of the finger in that picture. */
-const PHN=!!D.pf,rotd=()=>!!window.KOA_ROT,scrW=()=>rotd()?innerHeight:innerWidth,scrH=()=>rotd()?innerWidth:innerHeight,evX=e=>rotd()?e.clientY:e.clientX,evY=e=>rotd()?innerWidth-e.clientX:e.clientY;
+const PHN=!!D.pf,rotd=()=>!!window.KOA_ROT,scrZ=()=>window.KOA_Z||1,scrW=()=>(rotd()?innerHeight:innerWidth)/scrZ(),scrH=()=>(rotd()?innerWidth:innerHeight)/scrZ(),evX=e=>(rotd()?e.clientY:e.clientX)/scrZ(),evY=e=>(rotd()?innerWidth-e.clientX:e.clientY)/scrZ();
 /* how often the phone had to close the page before (phone/start.js): then the pictures get smaller */
 const LOWM=()=>window.KOA_LOW||0;
 
@@ -1100,7 +1102,7 @@ function stepHero(){const h=hero;lean(h);if(itT>0)itT--;if(h.pl>0){h.pl--;const 
     else if(h.g=='run'&&Math.abs(h.vx)>260){h.g=0;h.a='stop';h.t=0;h.rt=1.2;dust(h.x+h.dir*16,3)}
     else if(ended&&endW&&h.a!='win'){setSt(h,'free','win',.8)}else if(!(h.a=='win'&&ended))move(h,0,1300)}
    if(h.buf&&T-h.bt<16){const b=h.buf;h.buf=0;heroDo(b)}}}
- h.x=clamp(h.x,430,mode=='w'?EX-250:WLD-(mode=='k'?0:200));const c=GC();if(c)h.x=Math.min(h.x,EX-88);h.z=lerp(h.z,h.tz??6,.05);
+ h.x=clamp(h.x,430,mode=='w'?EX-190:WLD-(mode=='k'?0:200));const c=GC();if(c)h.x=Math.min(h.x,EX-88);h.z=lerp(h.z,h.tz??6,.05);
  if(T%4==0)for(const it of W.items)if(!it.on&&Math.abs(it.x-h.x)<76)take(it)}
 /* late: the blade is still in the air, somebody who runs into it is hit too */
 function heroHit(a,late){const h=hero,HS=h.hs=h.hs||new Set(),w=WPN(),cr=R()<.05*Z.cr+(w.cr||0)+(relic(27)?.06:0),d=heroA()*a.m*(h.pwr>0?1.35:1)*(h.fur>0?1.35:1)*heroD()*(cr?2:1),rc_=a.r+(w.r||0);let n=0,n1=0,nh=0; // one blow is strong against the first man, weaker against those behind him
@@ -1195,7 +1197,7 @@ function slots(){const rows=[[],[],[],[],[],[]];for(const a of al)rows[a.d.row].
 /* The army point is the place where the first row walks. In the attack order it only goes forward. */
 function armyStep(){let g;if(W.fb&&order=='atk'){army.x+=clamp(W.fb.x-army.x,-330*DT,330*DT);return}const e_=near(en,Math.max(army.x-260,CX),1e9,q=>!q.rise&&q.x>army.x-60);
  if(order=='def'){const b=dfFront();g=b?b.x-58:CX+(DF?250:360)}else if(order=='hold')g=flagX;else if(order=='fol')g=hero.dead?army.x:hero.x-95*hero.dir;
- else g=clamp(Math.min(GC()?EX-150:mode=='w'?(e_?CX+1900:CX+700):e_?1e9:WLD-900,e_?e_.x-130:1e9),CX+260,WLD-420);
+ else g=clamp(Math.min(GC()?EX-150:mode=='w'?EX-WT.y:e_?1e9:WLD-900,e_?e_.x-130:1e9),CX+260,WLD-420);
  const d=g-army.x,v=(order=='fol'?430:order=='atk'?150*alWs():260)*DT;let nx=army.x+clamp(d*.06,-v,v);
  if(order=='atk'){ // the front never leaves its own soldiers behind, and new men do not stop the front
   nx=Math.max(army.x,nx);let f=-1e9,m=0,n=0;for(const a of al)if(!a.d.eng&&!a.d.mnt)f=Math.max(f,a.x-(a.ox||0));for(const a of al)if(!a.d.eng&&!a.d.mnt&&f-a.x+(a.ox||0)<700){m+=a.x-(a.ox||0);n++}
@@ -1290,7 +1292,7 @@ function engage(a,t){a.out=1;
  if(!cross&&(x-a.x)*here<6&&d>30){turnTo(a,here);a.rest=1;still(a);return} // the enemy came closer: hold the ground, never walk away from him
  goTo(a,x,(d>rc_+140?a.d.rs:a.d.ws)*alWs(),10,here)}
 function stepAlly(a){if(a.d.mnt){stepRide(a);return}if(a.co)coStep(a);if(base(a))return;if(a.st=='atk'){stepAtk(a);return}if(a.st=='block'){blockStep(a);return}a.back=0;if(a.d.lg&&kingStep(a))return;if(W.fb&&order=='atk'&&!a.d.eng&&!a.d.lg){fallMan(a);return}
- const d=a.d,wild=order=='atk',home=army.x+(a.ox||0)*(order=='fol'?hero.dir:1),ok=wild?mode=='w'?e=>e.x<EX-330:()=>true:order=='def'?DF?e=>e.x<((dfFront()||{}).x||CX+560)+(d.rg?780:en.length<4?420:190):e=>e.x<CX+980:order=='hold'?e=>Math.abs(e.x-flagX)<(d.rg?760:360):e=>Math.abs(e.x-hero.x)<(d.rg?800:520);
+ const d=a.d,wild=order=='atk',home=army.x+(a.ox||0)*(order=='fol'?hero.dir:1),ok=wild?mode=='w'&&!d.rg?e=>e.x<EX-(e.d.rg||en.length<3?210:430):()=>true:order=='def'?DF?e=>e.x<((dfFront()||{}).x||CX+560)+(d.rg?780:en.length<4?420:190):e=>e.x<CX+980:order=='hold'?e=>Math.abs(e.x-flagX)<(d.rg?760:360):e=>Math.abs(e.x-hero.x)<(d.rg?800:520);
  const boss=isB()&&!bossUp.hid?bossUp:null;
  if(d.rg){ // archers, mages and catapults keep their ground and shoot
   const g=GC(),gd=g&&!isB()&&a.x+d.r>=EX-40&&(wild||order=='fol'),t=d.eng&&gd?GATE:pickFoe(a,d.r+(wild?40:0),ok)||(gd?GATE:null);
@@ -2266,9 +2268,9 @@ const WVP=[{a:'The Last Evening'},
  {a:'The Long Night',t:.92,w:'fog',sky:'sk_a',lum:1.44,gr:[.92,.98,1.10]},
  {a:'The First Snow',t:.62,w:'snow',sky:'sk_b',lum:1.12,gr:[.93,.98,1.07]},
  {a:'The Red Dawn',t:.27,tv:.02,w:'ash',sky:'sk_f',lum:1.28,gr:[1.10,.93,.86]}];
-/* the numbers of the balance. p: strength of the dead, q: how many come, g: iron at the start, b: iron in a second, x: what the smithy makes of it, c: its prices, d: iron that the dead drop, l: health of the heroes of the dead, h: the blow of your hero (alone he must not win a wave) */
+/* the numbers of the balance. p: strength of the dead, q: how many come, g: iron at the start, b: iron in a second, x: what the smithy makes of it, c: its prices, d: iron that the dead drop, l: health of the heroes of the dead, h: the blow of your hero (alone he must not win a wave), y: how near your army goes to their castle */
 const wvI=(P,n)=>{let i=0;while(i<P.length-2&&n>P[i+1][0])i++;const a=P[i],b=P[i+1];return a[1]+(b[1]-a[1])*clamp((n-a[0])/(b[0]-a[0]),0,1)};
-const WT={p:n=>wvI([[1,3],[4,4.8],[8,5.3],[12,5.5],[20,5.7],[30,5.7],[36,5.2],[42,5.1],[50,4.7]],n),q:n=>wvI([[1,1.6],[4,1.8],[10,1.42],[20,1.15],[30,1.02],[40,.86],[50,.76]],n),g:60,b:2,x:[1,1.4,1.9,2.5,3.2],c:[70,110,160,230],d:.55,l:[.62,.34,.32],h:4.6,f:{10:.74,18:.93,19:.95,20:.82,25:.93,31:.88,37:.94,38:.93,47:.9,48:.92}};
+const WT={p:n=>wvI([[1,3],[4,4.8],[8,5.3],[12,5.55],[20,5.82],[30,5.85],[36,5.32],[42,5.22],[50,4.8]],n),q:n=>wvI([[1,1.6],[4,1.8],[10,1.42],[20,1.15],[30,1.02],[40,.86],[50,.76]],n),g:60,b:2,x:[1,1.4,1.9,2.5,3.2],c:[70,110,160,230],d:.55,l:[.62,.34,.32],h:4.6,y:560,f:{10:.74,18:.93,19:.91,20:.82,25:.93,16:.96,31:.88,36:.95,37:.90,38:.87,39:.94,46:.95,47:.9,48:.92}};
 const wvR=n=>Math.floor((clamp(n,1,WVN)-1)/10),wvPow=n=>WT.p(n)*(WT.f[n]||1),wvCas=(n=wvN)=>Math.round(560+20*n+120*Z.k.wall);
 const wvLevel=n=>({...MODE_W,...WVP[wvR(n)],n:WVP[wvR(n)].a,s:wvLord(n)?wvLord(n).map(k=>E[k].n).join(', '):'',pow:wvPow(n),tok:n<8?2:n<20?3:4});
 /* who comes: [first wave, kind, how strong he counts] */
@@ -2295,7 +2297,7 @@ const wvWin=n=>Math.round((30+6.4*n)*(n%10?1:1.6)*(S.wv>=n?.35:1));
 const tlC=(i,l=tlv(i))=>{const b=i<9?U[i].uc:[60,70,65][i-9];return Math.round(b*(1+.34*(l-1)+.012*(l-1)**2)/5)*5},tlUp=()=>TLA().some(i=>tlv(i)<TMX&&S.wg>=tlC(i)),TLA=()=>[...U.map((u,i)=>i).filter(i=>S.wv>=U[i].wv),9,10,11];
 function wvStart(){W.wq=wvPlan(wvN).q.slice();W.wn=W.wq.length;W.wk=0;W.wt_=-130;W.wm=-1;W.coins=[];W.cg=0;W.ca=W.ia=0;W.sm=1;W.smF=W.fires.find(f=>f.sm);W.we=0;W.items=W.items.filter(i=>i.k=='cross'||i.k=='power');W.mtr=0;}
 function wvTell(){const n=wvN;if(!S.seen.wv1){S.seen.wv1=1;later(4,()=>tell(touch?'Iron calls your soldiers. Make the smithy better, then iron comes faster.':'Iron calls your soldiers. Make the smithy better (B), then iron comes faster.',480))}else if(!S.seen.wv2&&n>1){S.seen.wv2=1;later(4,()=>tell('Walk over iron and coins to pick them up. Coins make your soldiers stronger after the battle.',480))}else if(n==10||n==20)later(4,()=>tell('A big soldier leads the last group. Save iron for strong men.'));else if(wvLord(n))later(4,()=>tell('A hero of the dead comes today. Call your own heroes!'))}
-function wvStep(){if(ended||!W.wq)return;W.wt_++;for(const a of al)if(a.x>EX-300)a.x=EX-300; // nobody waits where the others cannot come
+function wvStep(){if(ended||!W.wq)return;W.wt_++;for(const a of al)if(a.x>EX-190)a.x=EX-190;for(const e of en)if(!(e.rise>0)&&e.x>EX+20)e.x=EX+20; // nobody walks into the gate, nobody is pushed back into it
  const q=W.wq,alive=en.length,cap=PHN?S.q<2?12:14:18;coinStep();
  if(q.length){const d=q[0].t-W.wt_;if(!alive&&d>70)W.wt_+=d-70;else if(alive<3&&d>150)W.wt_+=1;
   if(d<=0&&alive<cap){const c=q.shift(),x=EX-40;if(c.m!=null&&c.m!==W.wm){W.wm=c.m;if(!c.lord&&!c.ch){say('A big group is coming!','#ffb08a',170);play('horn',.7,{r:.7});play('drums',.7)}}
@@ -2330,13 +2332,13 @@ const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h
 /* size of the pictures against the full ones. The phone version (D.pf) already has smaller pictures */
 const small=()=>{const m=navigator.deviceMemory||8,t=touch&&Math.min(scrW(),scrH())<900;return PHN?D.pf*(LOWM()>2?.6:LOWM()>1||S.q==0||PHC()<.6?.8:1):Math.min(1,S.q==0||m<4?.5:m<=4||t?.7:1)},fineP=()=>!PHN&&small()>=1&&(navigator.deviceMemory||8)>4;
 /* PHONE. How much this phone can carry: 1 = a new one, .6 = an older or a small one, .4 = very little memory. An iPhone does not say it, its fine screen does */
-let phc_=0;const PHC=()=>phc_||(phc_=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?devicePixelRatio>2?1:.62:(m=>m?m>=8?1:m>=4?.65:.4:.65)(navigator.deviceMemory));
+let phc_=0;const PHC=()=>phc_||(phc_=/iPhone|iPod/.test(navigator.userAgent)?devicePixelRatio>2?1:.62:/iPad|Macintosh/.test(navigator.userAgent)?.9:(m=>m?m>=8?1:m>=4?.65:.4:.65)(navigator.deviceMemory));
 /* the figures of a level share a fixed amount of memory (MB): few figures stay as sharp as they are, many get a little smaller. After a closed page (KOA_LOW 2, then 3) they are smaller */
-const PHB=()=>LOWM()>2?76:LOWM()>1?Math.min(120,[180,220,290][S.q]*PHC()):[180,220,290][S.q]*PHC();let figR=1;
+const PHB=()=>LOWM()>2?76:LOWM()>1?Math.min(120,[180,215,255][S.q]*PHC()):[180,215,255][S.q]*PHC();let figR=1;
 const figF=(k,r)=>{const m=D.at[k].mb||0;return(/^h[aws]\d/.test(k)?(1+r)/2:r)*(m>110?Math.sqrt(110/m):1)};
 function figSet(L,fresh){L=L.filter(k=>D.at[k]);const B=PHB();let r=fresh?1:figR;while(r>.2&&L.reduce((s,k)=>s+(D.at[k].mb||0)*figF(k,r)**2,0)>B)r-=.02;figR=r}
-function resize(){const w=scrW(),h=scrH(),dpr=Math.min(devicePixelRatio||1,PHN&&S.q?3:2),mh=(PHN?[LOWM()>2||PHC()<.6?540:LOWM()>1?640:780,PHC()<.5||LOWM()>1?720:900,1080]:[540,720,1080])[S.q]*QS;const ph=Math.min(h*dpr,h>w?mh*1.7:mh),k=ph/h;cv.width=Math.round(w*k);cv.height=Math.round(h*k);
- VH=h>w?Math.max(600,600*h/w):touch&&h<480?510:600;VW=VH*w/h;SC=cv.height/VH;PB=h>w?VH*.415:touch?26:14;LM.width=Math.ceil(VW/5);LM.height=Math.ceil(VH/5);chunks.clear()}
+function resize(){const w=scrW(),h=scrH(),dpr=Math.min(devicePixelRatio||1,PHN&&S.q?3:2)*scrZ(),mh=(PHN?[LOWM()>2||PHC()<.6?540:LOWM()>1?640:780,PHC()<.5||LOWM()>1?720:scrZ()>1&&PHC()>.8?1080:900,scrZ()>1&&PHC()>.8?1440:1080]:[540,720,1080])[S.q]*QS;const ph=Math.min(h*dpr,h>w?mh*1.7:mh),k=ph/h;cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+ VH=h>w?Math.max(600,600*h/w):touch&&h<480?Math.max(510,860*h/w):600;VW=VH*w/h;SC=cv.height/VH;PB=h>w?VH*.415:touch?26:14;LM.width=Math.ceil(VW/5);LM.height=Math.ceil(VH/5);chunks.clear()}
 let rsT=[];addEventListener('resize',()=>{resize();rsT.forEach(clearTimeout);rsT=touch?[250,700].map(t=>setTimeout(()=>{if(cv.width/cv.height!=scrW()/scrH()&&Math.abs(cv.width/cv.height-scrW()/scrH())>.01)resize()},t)):[]}); // an iPhone tells its new size late after a turn
 /* ---------- pictures: only what the level needs stays in memory ---------- */
 /* a picture lies in this file (D.img) or, in the phone version, in a small pack that comes when a level needs it (D.pk: name -> pack) */
@@ -2383,7 +2385,7 @@ const FLAT=/^(rock|stone|bone|road|pud|bridge|br_|wreck|eggs)/;
 /* all shadows of the sun go into one small picture first, so they never get darker where they cross */
 let SHL=null,SHX=null;
 /* the extra light and shadow work is left out when the device is too slow for it (QS gets small by itself, see loop) */
-const fxOn=()=>S.q>0&&QS>.6;
+let FXL=0;const fxOn=()=>S.q>0&&QS>.6&&!FXL;
 function shadowLayer(a,b,al,k,h,list,SH){if(!S.q||al<.05)return;const w=Math.ceil(VW/3),hh=Math.ceil(VH/3),z=cam.z/3;if(!SHL||SHL.width!=w||SHL.height!=hh){SHL=mk(w,hh);SHX=SHL.getContext('2d')}SHX.setTransform(1,0,0,1,0,0);SHX.globalAlpha=1;SHX.globalCompositeOperation='source-over';SHX.clearRect(0,0,w,hh);SHX.setTransform(z,0,0,z,-cam.x*z,Y0/3);const X_=x;x=SHX;if(fxOn())envShadows(a,b,1,k,h);for(const o of list)if(!(o.fy>8))sprU(o,o._f,ix(o),hy(ix(o))+o.z,1,SH);x=X_;
  SHX.setTransform(1,0,0,1,0,0);SHX.globalAlpha=1;SHX.globalCompositeOperation='source-in';SHX.fillStyle=W.day>.2?'rgb(13,11,26)':'rgb(6,8,22)';SHX.fillRect(0,0,w,hh);x.save();x.setTransform(SC,0,0,SC,0,0);x.globalAlpha=al;x.drawImage(SHL,0,0,VW,VH);x.restore()}
 function envShadows(a,b,al,k,h){for(const p of W.props){if(p.br||p.lo&&p.d<0||p.x<a-900||p.x>b+900||p.d>5||FLAT.test(p.im))continue;envS(p.im,p.x,hy(p.x)-p.d*15.6-1,p.s,p.f,al,k,h,p.sw?Math.sin(vT*.018*(1+W.wind)+p.x)*.012*p.sw*(.5+W.wind):0)}
@@ -3251,7 +3253,7 @@ const keepScroll=f=>{const y=m_.scrollTop,p=m_.querySelector('.p');f();m_.scroll
 m_.onclick=ev=>{const b=ev.target.closest('button');if(!b&&menuCam==2&&!m_.hidden&&!ev.target.closest('.det,.kc,.tabs')&&evY(ev)<scrH()*.62){const X=cam.x+evX(ev)/scrW()*cam.vw;let n='',m=420;for(const[k]of HP_){const d=Math.abs(homeX(k)-X);if(d<m){m=d;n=k}}if(n){HOME.sel=n;play('ui',.5);kingdom()}return}if(!b||b.disabled||busy)return;const a=b.dataset.a;play('ui',.5);if(a[0]==':'){act2(a);return}
  if(a=='menu')hero&&!run?toMenu():menu();else if(a=='home')toMenu();else if(a=='re')go(mode,mode=='d'?night:mode=='w'?wvN:level);else if(a=='df')after(dfPage);else if(a=="up")after(shop);else if(a=='go'){paused=false;hideMenu()}else if(a=='set')settings();else if(a=='cred')credits();else if(a=='pz'){paused=false;pause()}else if(a=='help')help();else if(a=='camp'){cmpP=-1;camp()}
  else if(a=='new')hasProg()?ask():startK(1);else if(a=='reset'){const{wv,wg,tl,trw}=S;Object.assign(S,NEW(),{wv,wg,tl,trw});if(wv)S.seen.wv1=S.seen.wv2=1;bkSel='';save();startK(1)}
- else if(a[0]=='L'&&a.length==3){setLang(a.slice(1));save();b.closest('.full')?settings():menu()}else if(a=='shk'){S.shk^=1;save();settings()}else if(a=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).then(()=>setTimeout(settings,150)).catch(()=>{})}else if(a[0]=='q'){if(+a[1]>S.q&&window.KOA_BIG)KOA_BIG(+a[1]);S.q=+a[1];save();QS=1;gp.i=gp.ref=gp.up=0;resize();settings()}
+ else if(a[0]=='L'&&a.length==3){setLang(a.slice(1));save();b.closest('.full')?settings():menu()}else if(a=='shk'){S.shk^=1;save();settings()}else if(a=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).then(()=>setTimeout(settings,150)).catch(()=>{})}else if(a[0]=='q'){if(+a[1]>S.q&&window.KOA_BIG)KOA_BIG(+a[1]);S.q=+a[1];save();QS=1;gp.r=gp.fx=FXL=0;gp.a=gp.bad='';resize();settings()}
  else if(a[0]=='+'){const k=a.slice(1),u=UP.find(q=>q[0]==k),c=u[2][S[k]];if(S[k]<5&&S.ruh>=c){S.ruh-=c;S[k]++;save();play(k=='gi'?'coin':'draw',.6);keepScroll(shop)}}
  else if(a=='il'){S.ruh-=180;S.l=1;save();play('thunder',.4);keepScroll(shop)}else if(a[0]=='i')hero&&!run?after(()=>brief(+a.slice(1))):brief(+a.slice(1));else if(a=='k1'&&!S.cl[1])startK(1,0);else{const m=a[0],n=+a.slice(1),h=m=='h',f=()=>troops(h?'k':m,n,h?1:0);hero&&!run?after(f):f()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(run&&!paused)pause();AC&&AC.suspend()}else AC&&AC.resume()});
@@ -3302,13 +3304,17 @@ for(const t of['pointerdown','pointerup','touchend','click'])addEventListener(t,
 
 /* ---------- 11. MAIN LOOP: fixed steps, smooth drawing between them ---------- */
 let last=0,acc=0,perf=[],lastErr=0;const STEP=1000/60;
-/* PHONE: four sizes of the picture. A smaller one stays only when it really makes the game faster: with a nearly empty battery an iPhone shows 30 pictures a second whatever we do, and then the sharp picture is better */
-const GQ=[1,.86,.73,.6];let gp={i:0,ref:0,hold:1,wait:20,good:0,up:0};
-function govP(dt){if(!run&&!ST||paused||busy||document.hidden){perf=[];gp.hold=Math.max(gp.hold,1);return}perf.push(dt);if(perf.length<90)return;perf.sort((a,b)=>a-b);const md=perf[45],g=gp,set=i=>{g.i=i;QS=GQ[i];resize()};perf=[];
+/* PHONE, when it gets slow: first the extra light work is left out (the picture stays sharp), then the picture gets smaller. Each step stays only when it really makes the game faster, otherwise it is taken back:
+   r = size of the picture, fx = without the extra light, a = the step on trial (- = back to better), bad = steps that did not help */
+const GQ=[1,.86,.73,.6];let gp={r:0,fx:0,ref:0,a:'',bad:'',hold:1,wait:20,good:0,md:0};
+function gpSet(r,fx){if(fx&&!gp.fx)litClear();gp.r=r;gp.fx=FXL=fx;if(QS!=GQ[r]){QS=GQ[r];resize()}}
+function govP(dt){const g=gp;if(!run&&!ST||paused||busy||document.hidden){perf=[];g.hold=Math.max(g.hold,1);return}perf.push(dt);if(perf.length<90)return;perf.sort((a,b)=>a-b);const md=g.md=perf[45];perf=[];
  if(g.hold>0){g.hold--;return}
- if(g.ref){const r=g.ref;g.ref=0;if(md>r*.9){set(Math.max(0,g.i-1));g.hold=g.wait;g.wait=Math.min(400,g.wait*2)}return}   // it did not help: back to the sharp one
- if(g.up){g.up=0;if(md>21){set(g.i+1);g.hold=g.wait;g.wait=Math.min(400,g.wait*2)}return}
- if(md>24&&g.i<3){g.good=0;g.ref=md;set(g.i+1)}else if(md<18&&g.i>0){if(++g.good>12){g.good=0;g.up=1;set(g.i-1)}}else g.good=0}
+ const rest=()=>{g.bad='';g.hold=g.wait;g.wait=Math.min(400,g.wait*2)};
+ if(g.a){const a=g.a,up=a[0]=='-';g.a='';if(up?md<=21:md<g.ref*.9){g.bad='';return}
+  if(a=='f')gpSet(g.r,0);else if(a=='r')gpSet(g.r-1,g.fx);else if(a=='-r')gpSet(g.r+1,g.fx);else gpSet(g.r,1);g.bad+=a;if(up)rest();return}
+ if(md>24){g.good=0;if(S.q&&!g.fx&&!g.bad.includes('f')){g.ref=md;g.a='f';gpSet(g.r,1)}else if(g.r<3&&!g.bad.includes('r')){g.ref=md;g.a='r';gpSet(g.r+1,g.fx)}else rest()}
+ else if(md<18&&(g.r||g.fx)){if(++g.good>12){g.good=0;if(g.r){g.a='-r';gpSet(g.r-1,g.fx)}else{g.a='-f';gpSet(0,0)}}}else g.good=0}
 let gov={k:0,b:0,q:1,n:0};function loop(n){requestAnimationFrame(loop);if(touch&&n-last<10)return;const dt=Math.min(100,n-last||16);last=n; // 60 pictures a second are enough on a 120 Hz phone
  if((run||ST)&&!paused){acc+=dt*(slow>0?.42:1);let c=0;while(acc>=STEP&&c++<6){acc-=STEP;if(stop>0){stop--;continue}ST?storyStep():step();if(slow>0)slow--;if(!run&&!ST)break}if(acc>150)acc=0;AL=stop>0?1:clamp(acc/STEP,0,1)}
  if(fade>0)fade-=dt/700;draw(run&&paused?0.0001:dt);if(run&&!ST&&frameN%4==0)hud();if(frameN%6==0)ambience();
@@ -3498,7 +3504,7 @@ menuPage=function(){for(const k in pgN)delete pgN[k];shopBack='menu';const p=has
 
 /* ---------- PHONE VERSION: what the diary writes down about the game ---------- */
 {const L=s=>window.KOA_LOG&&KOA_LOG(s),mb=()=>{let s=0;for(const k in IMG){const i=IMG[k];if(i)s+=(i.width||0)*(i.height||0)*4}return s/1e6|0};
- window.KOA_STATE=()=>[run?mode+level+' w'+wave:ST?'film':'menu',busy?'loading':'',cv.width+'x'+cv.height,'q'+S.q,'low'+LOWM(),'pic'+mb()+'MB',Object.keys(IMG).length,'snd'+Object.keys(BUF).length,'fr'+frameN,'men'+(al.length+en.length),AC?AC.state:''].join(' ');
+ window.KOA_STATE=()=>[run?mode+level+' w'+wave:ST?'film':'menu',busy?'loading':'',cv.width+'x'+cv.height,(gp.md|0)+'ms fx'+(gp.fx?0:1),'q'+S.q,'low'+LOWM(),'pic'+mb()+'MB',Object.keys(IMG).length,'snd'+Object.keys(BUF).length,'fr'+frameN,'men'+(al.length+en.length),AC?AC.state:''].join(' ');
  const wrap=(f,a,b)=>function(...q){L(a(q));const r=f.apply(this,q);if(b)L(b(q));return r};
  go=wrap(go,q=>'go '+q.join(' '));start=wrap(start,q=>'start '+q.join(' '),()=>'world ready');menu=wrap(menu,()=>'menu',()=>'menu ready');
  const ai=audioInit;audioInit=function(){if(AC)return;L('sound on');ai();L('sound '+(AC?AC.state+' '+AC.sampleRate:'none'))};
@@ -3514,7 +3520,7 @@ menuPage=function(){for(const k in pgN)delete pgN[k];shopBack='menu';const p=has
    The diary stays in the browser's own store (qqd). At the next start it goes to data/users/<id>/d<time>, which only this player can read.
    It holds steps, the size of the screen and the name of the browser, nothing about the person. */
 (()=>{
- const t0=Date.now(),me={t:t0,v:'1229-1104',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
+ const t0=Date.now(),me={t:t0,v:'1229-1127',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
  let old=null,db=null,id='',busy=0,again=0;try{old=JSON.parse(localStorage.qqd||'null')}catch(e){me.nostore=1}
  const put=()=>{try{localStorage.qqd=JSON.stringify(me)}catch(e){me.nostore=1}};
  const send=async d=>{await db.doc('data/users/'+id+'/d'+d.t).set(JSON.parse(JSON.stringify(d)))};
@@ -3587,7 +3593,7 @@ KOA_store.then(async c=>{if(!c)return;try{const ok=new Set(Object.keys(KOA.pv).m
  {let g={};const put=()=>{try{localStorage.qqg=JSON.stringify(g)}catch(e){}};try{g=JSON.parse(localStorage.qqg||'{}')}catch(e){}
   /* a page that starts again because the game was updated was not closed by the phone; the first start with this check gives back what such an update took */
   if(!g.v&&g.low>1){g.low=1;try{const s=JSON.parse(localStorage.qq);if(s.q===0){s.q=1;localStorage.qq=JSON.stringify(s)}}catch(e){}}
-  if(g.on&&g.v=='1229-1104'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-1104';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
+  if(g.on&&g.v=='1229-1127'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-1127';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
   document.addEventListener('visibilitychange',()=>on(document.hidden?0:1));addEventListener('pagehide',()=>on(0));addEventListener('pageshow',()=>on(1));
   window.KOA_BIG=q=>{g.low=window.KOA_LOW=q>1?0:Math.min(1,window.KOA_LOW);put()}}
  const bar=document.getElementById('lb');
