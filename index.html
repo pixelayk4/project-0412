@@ -391,7 +391,7 @@ const U=[
  {n:'Storm Rider',k:'hstorm',mk:'rstorm',bd:'stormf',lg:1,gr:1,mnt:1,big:1,c:230,hp:700,d:36,r:215,cd:1.75,ws:155,ts:315,rs:665,rate:1,row:5,ar:.22,lv:14,at:[['ma1',1,24]],t:'He rides alone and brings the storm. Every third blow of his axe calls a lightning.'},
  {n:'Royal Guard',k:'rguard',c:165,hp:470,d:19,r:126,cd:1.3,ws:134,rs:164,rate:.95,row:0,sh:1.5,ar:.34,lv:20,at:[['a1',1,18,{mx:2}],['a2',1,16],['a3',1.15,20],['bash',.9,36,{near:1}]],cb:.2,t:'A wall that walks. His tower shield stops almost everything.'},
  {n:'Berserker',k:'bersk',c:150,hp:255,d:33,r:122,cd:.86,ws:156,rs:215,rate:1.08,row:0,lv:23,at:[['a1',1,12,{mx:2}],['a2',1,12,{mx:2}],['a3',1.35,22,{mx:3}]],cb:.55,t:'A big axe and no fear. When he is hurt, he hits even harder.'}];
-{const X=[[0,45,['Short range','Quick to call','Low price']],[0,50,['Long range','Low health','Stays behind the others']],[3,55,['Medium range','Stops wolves and riders','Medium health']],[9,85,['Short range','High damage','Heavy armour']],[14,100,['Very long range','Hits a whole group','Very slow']],[18,95,['Long range','Burns a whole group','Low health']],[26,120,['Very fast','High damage','High health']],[5,120,['Hits many enemies','Gives your men courage','Only one of him']],[21,145,['Very fast','Calls lightning','Only one of him']],[999,0,['Short range','Tower shield','Very high health']],[999,0,['Short range','Very high damage','Big double axe']]];U.forEach((u,i)=>[u.wv,u.uc,u.tr]=X[i])}
+{const X=[[0,45,['Short range','Quick to call','Low price']],[0,50,['Long range','Low health','Stays behind the others']],[3,55,['Medium range','Stops wolves and riders','Medium health']],[9,85,['Short range','High damage','Heavy armour']],[14,100,['Very long range','Hits a whole group','Very slow']],[18,95,['Long range','Burns a whole group','Low health']],[26,120,['Very fast','High damage','High health']],[22,120,['Hits many enemies','Gives your men courage','Only one of him']],[28,145,['Very fast','Calls lightning','Only one of him']],[999,0,['Short range','Tower shield','Very high health']],[999,0,['Short range','Very high damage','Big double axe']]];U.forEach((u,i)=>[u.wv,u.uc,u.tr]=X[i])}
 const RNG=a=>!!a.d.rg;
 
 /* ---------- enemies ----------
@@ -1102,7 +1102,7 @@ function stepHero(){const h=hero;lean(h);if(itT>0)itT--;if(h.pl>0){h.pl--;const 
     else if(h.g=='run'&&Math.abs(h.vx)>260){h.g=0;h.a='stop';h.t=0;h.rt=1.2;dust(h.x+h.dir*16,3)}
     else if(ended&&endW&&h.a!='win'){setSt(h,'free','win',.8)}else if(!(h.a=='win'&&ended))move(h,0,1300)}
    if(h.buf&&T-h.bt<16){const b=h.buf;h.buf=0;heroDo(b)}}}
- h.x=clamp(h.x,430,mode=='w'?EX-190:WLD-(mode=='k'?0:200));const c=GC();if(c)h.x=Math.min(h.x,EX-88);h.z=lerp(h.z,h.tz??6,.05);
+ h.x=clamp(h.x,430,mode=='w'?EX-150:WLD-(mode=='k'?0:200));const c=GC();if(c)h.x=Math.min(h.x,EX-88);h.z=lerp(h.z,h.tz??6,.05);
  if(T%4==0)for(const it of W.items)if(!it.on&&Math.abs(it.x-h.x)<76)take(it)}
 /* late: the blade is still in the air, somebody who runs into it is hit too */
 function heroHit(a,late){const h=hero,HS=h.hs=h.hs||new Set(),w=WPN(),cr=R()<.05*Z.cr+(w.cr||0)+(relic(27)?.06:0),d=heroA()*a.m*(h.pwr>0?1.35:1)*(h.fur>0?1.35:1)*heroD()*(cr?2:1),rc_=a.r+(w.r||0);let n=0,n1=0,nh=0; // one blow is strong against the first man, weaker against those behind him
@@ -1292,7 +1292,7 @@ function engage(a,t){a.out=1;
  if(!cross&&(x-a.x)*here<6&&d>30){turnTo(a,here);a.rest=1;still(a);return} // the enemy came closer: hold the ground, never walk away from him
  goTo(a,x,(d>rc_+140?a.d.rs:a.d.ws)*alWs(),10,here)}
 function stepAlly(a){if(a.d.mnt){stepRide(a);return}if(a.co)coStep(a);if(base(a))return;if(a.st=='atk'){stepAtk(a);return}if(a.st=='block'){blockStep(a);return}a.back=0;if(a.d.lg&&kingStep(a))return;if(W.fb&&order=='atk'&&!a.d.eng&&!a.d.lg){fallMan(a);return}
- const d=a.d,wild=order=='atk',home=army.x+(a.ox||0)*(order=='fol'?hero.dir:1),ok=wild?mode=='w'&&!d.rg?e=>e.x<EX-(e.d.rg||en.length<3?210:430):()=>true:order=='def'?DF?e=>e.x<((dfFront()||{}).x||CX+560)+(d.rg?780:en.length<4?420:190):e=>e.x<CX+980:order=='hold'?e=>Math.abs(e.x-flagX)<(d.rg?760:360):e=>Math.abs(e.x-hero.x)<(d.rg?800:520);
+ const d=a.d,wild=order=='atk',home=army.x+(a.ox||0)*(order=='fol'?hero.dir:1),ok=wild?()=>true:order=='def'?DF?e=>e.x<((dfFront()||{}).x||CX+560)+(d.rg?780:en.length<4?420:190):e=>e.x<CX+980:order=='hold'?e=>Math.abs(e.x-flagX)<(d.rg?760:360):e=>Math.abs(e.x-hero.x)<(d.rg?800:520);
  const boss=isB()&&!bossUp.hid?bossUp:null;
  if(d.rg){ // archers, mages and catapults keep their ground and shoot
   const g=GC(),gd=g&&!isB()&&a.x+d.r>=EX-40&&(wild||order=='fol'),t=d.eng&&gd?GATE:pickFoe(a,d.r+(wild?40:0),ok)||(gd?GATE:null);
@@ -2272,7 +2272,7 @@ const WVP=[{a:'The Last Evening'},
  {a:'The Red Dawn',t:.27,tv:.02,w:'ash',sky:'sk_f',lum:1.28,gr:[1.10,.93,.86]}];
 /* the numbers of the balance. p: strength of the dead, q: how many come, g: iron at the start, b: iron in a second, x: what the smithy makes of it, c: its prices, d: iron that the dead drop, l: health of the heroes of the dead, h: the blow of your hero (alone he must not win a wave), y: how near your army goes to their castle */
 const wvI=(P,n)=>{let i=0;while(i<P.length-2&&n>P[i+1][0])i++;const a=P[i],b=P[i+1];return a[1]+(b[1]-a[1])*clamp((n-a[0])/(b[0]-a[0]),0,1)};
-const WT={p:n=>wvI([[1,3],[4,4.8],[8,5.3],[12,5.5],[20,5.7],[30,5.72],[36,5.2],[42,5.1],[50,4.7]],n),q:n=>wvI([[1,1.6],[4,1.8],[10,1.42],[20,1.15],[30,1.02],[40,.86],[50,.76]],n),g:60,b:2,x:[1,1.4,1.9,2.5,3.2],c:[70,110,160,230],d:.55,l:[.62,.34,.32],h:4.6,y:560,f:{10:.74,18:.93,19:.91,20:.82,25:.93,16:.96,31:.88,36:.95,37:.90,38:.87,39:.94,46:.95,47:.9,48:.92}};
+const WT={p:n=>wvI([[1,3],[4,4.8],[8,5.3],[12,5.5],[20,5.7],[30,5.72],[36,5.2],[42,5.1],[50,4.7]],n),q:n=>wvI([[1,1.6],[4,1.8],[10,1.42],[20,1.15],[30,1.02],[40,.86],[50,.76]],n),g:60,b:2,x:[1,1.4,1.9,2.5,3.2],c:[70,110,160,230],d:.55,l:[.62,.34,.32],h:4.6,y:560,f:{10:.74,18:.93,19:.91,20:.82,25:.93,16:.96,31:.87,33:.96,36:.93,37:.90,38:.87,39:.94,46:.92,47:.9,48:.92,49:.96}};
 const wvR=n=>Math.floor((clamp(n,1,WVN)-1)/10),wvPow=n=>WT.p(n)*(WT.f[n]||1),wvCas=(n=wvN)=>Math.round(560+20*n+120*Z.k.wall);
 const wvLevel=n=>({...MODE_W,...WVP[wvR(n)],n:WVP[wvR(n)].a,s:wvLord(n)?wvLord(n).map(k=>E[k].n).join(', '):'',pow:wvPow(n),tok:n<8?2:n<20?3:4});
 /* who comes: [first wave, kind, how strong he counts] */
@@ -2296,10 +2296,12 @@ const wvGold=()=>Math.round(WT.g+1.6*wvN+.1*WT.g*(tlv(XT.forge)-1)),wvBase=()=>W
 function smUp(){if(mode!='w'||!run||paused||ended||cine&&cine.lock)return;const c=smC();if(!c)return say('The smithy is at its best');if(gold<c)return say('Not enough iron');gold-=c;W.sm=smL()+1;goldRate=wvRate();W.smT=60;const f=W.smF;play('shield',.8,{r:.62});play('armor',.7,{d:.18,r:.8,gap:0});play('shield',.7,{d:.36,r:.7,gap:0});play('fire',.5,{gap:0});if(f){f.s=.62*(1+.17*(W.sm-1));for(let i=0;i<26;i++)fx.push({t:'sp',x:f.x+rr(-16,16),y:hy(f.x)-f.d*15.6+f.y+rr(-20,10),vx:rr(-3,3),vy:rr(-6,-1.5),l:rr(24,54),m:54,s:rr(1.4,2.8),z:1})}say(`The smithy is level ${W.sm} now`,'#ffd9a0',110);hud()}
 /* coins: the reward of a wave, and what the dead drop */
 const wvWin=n=>Math.round((30+6.4*n)*(n%10?1:1.6)*(S.wv>=n?.35:1));
-const tlC=(i,l=tlv(i))=>{const b=i<9?U[i].uc:[60,70,65][i-9];return Math.round(b*(1+.34*(l-1)+.012*(l-1)**2)/5)*5},tlUp=()=>TLA().some(i=>tlv(i)<TMX&&S.wg>=tlC(i)),TLA=()=>[...U.map((u,i)=>i).filter(i=>S.wv>=U[i].wv),9,10,11];
+const tlC=(i,l=tlv(i))=>{const b=i<9?U[i].uc:[60,70,65][i-9];return Math.round(b*(1+.34*(l-1)+.012*(l-1)**2)/5)*5},/* the two heroes come late (after waves 22 and 28). Who already had them earlier gets the gold of their levels back */
+ heroBk=()=>{for(const i of[7,8])if(S.wv<U[i].wv&&tlv(i)>1){for(let l=1;l<tlv(i);l++)S.wg+=tlC(i,l);S.tl[i]=1}},tlUp=()=>TLA().some(i=>tlv(i)<TMX&&S.wg>=tlC(i)),TLA=()=>[...U.map((u,i)=>i).filter(i=>S.wv>=U[i].wv),9,10,11];
+if(S.ver<6){heroBk();S.ver=6;if(hadS)save()}
 function wvStart(){W.wq=wvPlan(wvN).q.slice();W.wn=W.wq.length;W.wk=0;W.wt_=-130;W.wm=-1;W.coins=[];W.cg=0;W.ca=W.ia=0;W.sm=1;W.smF=W.fires.find(f=>f.sm);W.we=0;W.items=W.items.filter(i=>i.k=='cross'||i.k=='power');W.mtr=0;}
 function wvTell(){const n=wvN;if(!S.seen.wv1){S.seen.wv1=1;later(4,()=>tell(touch?'Iron calls your soldiers. Make the smithy better, then iron comes faster.':'Iron calls your soldiers. Make the smithy better (B), then iron comes faster.',480))}else if(!S.seen.wv2&&n>1){S.seen.wv2=1;later(4,()=>tell('Walk over iron and coins to pick them up. Coins make your soldiers stronger after the battle.',480))}else if(n==10||n==20)later(4,()=>tell('A big soldier leads the last group. Save iron for strong men.'));else if(wvLord(n))later(4,()=>tell('A hero of the dead comes today. Call your own heroes!'))}
-function wvStep(){if(ended||!W.wq)return;W.wt_++;for(const a of al)if(a.x>EX-190)a.x=EX-190;for(const e of en)if(!(e.rise>0)&&e.x>EX+20)e.x=EX+20; // nobody walks into the gate, nobody is pushed back into it
+function wvStep(){if(ended||!W.wq)return;W.wt_++;for(const a of al)if(a.x>EX-120)a.x=EX-120;for(const e of en)if(!(e.rise>0)&&e.x>EX+20)e.x=EX+20; // nobody walks into the gate, nobody is pushed back into it
  const q=W.wq,alive=en.length,cap=PHN?S.q<2?12:14:18;coinStep();
  if(q.length){const d=q[0].t-W.wt_;if(!alive&&d>70)W.wt_+=d-70;else if(alive<3&&d>150)W.wt_+=1;
   if(d<=0&&alive<cap){const c=q.shift(),x=EX-40;if(c.m!=null&&c.m!==W.wm){W.wm=c.m;if(!c.lord&&!c.ch){say('A big group is coming!','#ffb08a',170);play('horn',.7,{r:.7});play('drums',.7)}}
@@ -3522,7 +3524,7 @@ menuPage=function(){for(const k in pgN)delete pgN[k];shopBack='menu';const p=has
    The diary stays in the browser's own store (qqd). At the next start it goes to data/users/<id>/d<time>, which only this player can read.
    It holds steps, the size of the screen and the name of the browser, nothing about the person. */
 (()=>{
- const t0=Date.now(),me={t:t0,v:'1229-1259',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
+ const t0=Date.now(),me={t:t0,v:'1229-1409',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
  let old=null,db=null,id='',busy=0,again=0;try{old=JSON.parse(localStorage.qqd||'null')}catch(e){me.nostore=1}
  const put=()=>{try{localStorage.qqd=JSON.stringify(me)}catch(e){me.nostore=1}};
  const send=async d=>{await db.doc('data/users/'+id+'/d'+d.t).set(JSON.parse(JSON.stringify(d)))};
@@ -3595,7 +3597,7 @@ KOA_store.then(async c=>{if(!c)return;try{const ok=new Set(Object.keys(KOA.pv).m
  {let g={};const put=()=>{try{localStorage.qqg=JSON.stringify(g)}catch(e){}};try{g=JSON.parse(localStorage.qqg||'{}')}catch(e){}
   /* a page that starts again because the game was updated was not closed by the phone; the first start with this check gives back what such an update took */
   if(!g.v&&g.low>1){g.low=1;try{const s=JSON.parse(localStorage.qq);if(s.q===0){s.q=1;localStorage.qq=JSON.stringify(s)}}catch(e){}}
-  if(g.on&&g.v=='1229-1259'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-1259';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
+  if(g.on&&g.v=='1229-1409'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-1409';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
   document.addEventListener('visibilitychange',()=>on(document.hidden?0:1));addEventListener('pagehide',()=>on(0));addEventListener('pageshow',()=>on(1));
   window.KOA_BIG=q=>{g.low=window.KOA_LOW=q>1?0:Math.min(1,window.KOA_LOW);put()}}
  const bar=document.getElementById('lb');
