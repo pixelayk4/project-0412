@@ -2789,8 +2789,10 @@ function dollD(c,X,Y,s,o){for(const k of dollK(o)){const m=D.env[k],i=IMG[k];if(
 function menuHero(port){const key=dollK().join();if(!m_.querySelector('.p.main,.p.hom')||dollK().some(k=>!IMG[k])&&!HB)return;if(!HB||HB.of!=key&&dollK().every(k=>IMG[k])){const q=dollBox();HB=mk(q.w,q.h,(c,w,H)=>{dollD(c,q.ax,q.ay,1);c.globalCompositeOperation='source-atop';let g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(12,8,18,.62)');g.addColorStop(.45,'rgba(26,10,12,.30)');g.addColorStop(1,'rgba(120,40,16,.16)');c.fillStyle=g;c.fillRect(0,0,w,H);c.globalCompositeOperation='destination-out';g=c.createLinearGradient(0,H*.62,0,H*.98);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=g;c.fillRect(0,H*.6,w,H*.4)});HB.of=key}
  const h=HB,br=Math.sin(vT*.028),H=VH*(port?.46:.93)*(1+br*.0035),w=H*h.width/h.height,X=port?VW-w*.93:-VW*.015+Math.sin(vT*.0016)*-9,Y=VH*(port?.575:1.10);x.drawImage(HB,X,Y-H,w,H)}
 const T0_=()=>mode+level+wvN+night+cv.width+(T<4?T:9); // a new battle or a new size: measure again at once, otherwise the title of the battle lies on the bars for a moment
+let hudT=[0,9999]; // phone: the free place between the buttons for the title at the start
 let hudB=0,hudA=[0,9999,0]; // lower edge of the top panel, as a part of the screen height
-function over(wt,vt){if(frameN%(PHN?90:20)==1||PHN&&run&&over.r!=T0_()){over.r=T0_();const e=$(scrH()>scrW()?'tl':'tc');hudB=(e.offsetTop+e.offsetHeight)/scrH();if(PHN){const k=VH/scrH(),b=hudB*scrH()+4,i=$('it'),g=$('sg'),on=e=>e.offsetWidth&&e.offsetTop+e.offsetHeight>b&&e.offsetTop<b+30;hudA=[on(g)&&g.offsetLeft<99?(g.offsetLeft+g.offsetWidth+8)*k:12,on(i)?(i.offsetLeft-8)*k:VW-12,(i.offsetTop+i.offsetHeight)*k]}}wt();{let n=0;for(const o of al)if(Math.abs(o.x-hero.x)<110)n++;for(const o of en)if(Math.abs(o.x-hero.x)<110)n++;if(!hero.dead&&n>2&&!(cine&&cine.lock)){const X=ix(hero),Y=hy(X)+hero.z-226+Math.sin(vT*.09)*4;x.fillStyle='#ffd77a';x.strokeStyle='rgba(20,8,0,.85)';x.lineWidth=3;x.beginPath();x.moveTo(X-10,Y);x.lineTo(X+10,Y);x.lineTo(X,Y+12);x.closePath();x.stroke();x.fill()}}const a=cam.x-60,b=cam.x+cam.vw+60,lk=cine&&cine.lock,ci=cine&&cine.ty!='fall';
+function over(wt,vt){if(frameN%(PHN?90:20)==1||PHN&&run&&over.r!=T0_()){over.r=T0_();const e=$(scrH()>scrW()?'tl':'tc');hudB=(e.offsetTop+e.offsetHeight)/scrH();if(PHN){const k=VH/scrH(),b=hudB*scrH()+4,i=$('it'),g=$('sg'),on=e=>e.offsetWidth&&e.offsetTop+e.offsetHeight>b&&e.offsetTop<b+30;hudA=[on(g)&&g.offsetLeft<99?(g.offsetLeft+g.offsetWidth+8)*k:12,on(i)?(i.offsetLeft-8)*k:VW-12,(i.offsetTop+i.offsetHeight)*k];
+ {const z=scrZ(),ro=rotd(),Y=Math.max(hudB*VH,hudA[2])+66;let L=VW*.03,R=VW*.97;for(const e of document.querySelectorAll('#sg button,#it button,#h button')){if(!e.offsetWidth)continue;const q=e.getBoundingClientRect(),[l,r,t,b]=(ro?[q.top,q.bottom,innerWidth-q.right,innerWidth-q.left]:[q.left,q.right,q.top,q.bottom]).map(v=>v/z*k);if(b<Y-50||t>Y+34)continue;if(l+r<VW)L=Math.max(L,r+10);else R=Math.min(R,l-10)}hudT=[L,R]}}}wt();{let n=0;for(const o of al)if(Math.abs(o.x-hero.x)<110)n++;for(const o of en)if(Math.abs(o.x-hero.x)<110)n++;if(!hero.dead&&n>2&&!(cine&&cine.lock)){const X=ix(hero),Y=hy(X)+hero.z-226+Math.sin(vT*.09)*4;x.fillStyle='#ffd77a';x.strokeStyle='rgba(20,8,0,.85)';x.lineWidth=3;x.beginPath();x.moveTo(X-10,Y);x.lineTo(X+10,Y);x.lineTo(X,Y+12);x.closePath();x.stroke();x.fill()}}const a=cam.x-60,b=cam.x+cam.vw+60,lk=cine&&cine.lock,ci=cine&&cine.ty!='fall';
  if(DF)dfOver(a,b);
  if(!lk){for(const o of al){if(o.x<a||o.x>b||o.hp>=o.max)continue;bar(ix(o),hy(o.x)+o.z-(o.d.eng?230:o.d.mnt?272:204),40,o.hp/o.max,'#5aa862',3.5)}
  for(const o of en){if(o.x<a||o.x>b||o.boss||o.hid||o.rise>0||o.hp>=o.max&&!o.ch)continue;if(o.ch&&o.hp>0){champN(o);continue}bar(ix(o),hy(o.x)+o.z-(o.d.low?126:o.d.eng?265:o.d.mnt?272:204*o.s),44*Math.min(1.6,o.s),o.hp/o.max,'#c8402f',3.5)}
@@ -2811,7 +2813,7 @@ function over(wt,vt){if(frameN%(PHN?90:20)==1||PHN&&run&&over.r!=T0_()){over.r=T
 function fitT(s,w){const m=x.measureText(s).width;if(m>w)x.font=x.font.replace(/(\d+(?:\.\d+)?)px/,(_,n)=>(n*w/m).toFixed(1)+'px')}
 /* level name, boss name, victory */
 function title(){if(cine.ty=='story')return;const c=cine,k=smooth(c.t/25)*(1-smooth((c.t-c.d+30)/30)),port=VH>VW;x.fillStyle='#000';if(c.ty!='intro'){x.fillRect(0,0,VW,VH*.085*k);x.fillRect(0,VH-VH*.085*k,VW,VH*.085*k)}if(!c.a)return;const a=smooth((c.t-(c.ty=='boss'?c.gt?GIN+GOUT+20:c.d*.36:c.ty=='win'?70:20))/30)*(1-smooth((c.t-c.d+35)/30));if(a<=0)return;x.globalAlpha=a;x.textAlign='center';x.shadowColor='#000';x.shadowBlur=16;const f=Math.min(1,VW/800)*(port?1.15:1);
- if(c.ty=='intro'){const Y=PHN?Math.max(hudB*VH,hudA[2])+66:VH*.30;plate(VW/2,Y-70,VW,170,.5);x.font=`600 ${20*f}px ${FNT}`;x.fillStyle='#d9b46a';x.fillText(upS(TL(c.a)),VW/2,Y-30);x.font=`700 ${50*f}px ${FT_},${FNT}`;x.fillStyle='#f4dca4';fitT(TL(c.b),VW*.94);x.fillText(TL(c.b),VW/2,Y+20);x.font=`italic 500 ${22*f}px ${FNT}`;x.fillStyle='#e8dcc6';wrap(TL(c.c||''),VW*.86).forEach((l,i)=>x.fillText(l,VW/2,Y+56+i*26*f))}
+ if(c.ty=='intro'){const Y=PHN?Math.max(hudB*VH,hudA[2])+66:VH*.30;plate(VW/2,Y-70,VW,170,.5);x.font=`700 ${50*f}px ${FT_},${FNT}`;fitT(TL(c.b),PHN?hudT[1]-hudT[0]:VW*.94);const w_=x.measureText(TL(c.b)).width/2,X_=PHN?clamp(VW/2,hudT[0]+w_,hudT[1]-w_):VW/2;x.fillStyle='#f4dca4';x.fillText(TL(c.b),X_,Y+20);x.font=`600 ${20*f}px ${FNT}`;x.fillStyle='#d9b46a';x.fillText(upS(TL(c.a)),X_,Y-30);x.font=`italic 500 ${22*f}px ${FNT}`;x.fillStyle='#e8dcc6';wrap(TL(c.c||''),VW*.86).forEach((l,i)=>x.fillText(l,VW/2,Y+56+i*26*f))}
  else{const Y=VH*(c.ty=='boss'?PHN?.82:.86:c.ty=='win'?.30:.78)-(port?VH*.12:0);plate(VW/2,Y-52*f,VW,110*f,.5);x.font=`700 ${(c.ty=='win'?72:44)*f}px ${FT_},${FNT}`;x.fillStyle=c.ty=='boss'?'#ff9d68':'#f4dca4';fitT(TL(c.a),VW*.94);x.fillText(TL(c.a),VW/2,Y);x.font=`italic 500 ${22*f}px ${FNT}`;x.fillStyle='#e8dcc6';if(c.b)x.fillText(TL(c.b),VW/2,Y+34*f)}x.shadowBlur=0;x.globalAlpha=1}
 
 /* ---------- 8f. FIRE, SMOKE AND DUST from the air simulation (render/fire.py): strips of pictures ----------
@@ -3851,7 +3853,7 @@ if(window.KOA_ALL){const ord=()=>{const L=[],f=(m,l)=>{try{L.push(...packsOf(nee
    The diary stays in the browser's own store (qqd). At the next start it goes to data/users/<id>/d<time>, which only this player can read.
    It holds steps, the size of the screen and the name of the browser, nothing about the person. */
 (()=>{
- const t0=Date.now(),me={t:t0,v:'1229-2345',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
+ const t0=Date.now(),me={t:t0,v:'1230-0005',ua:navigator.userAgent,scr:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,top:self===top?1:0,L:[],hb:null,end:0};
  let old=null,db=null,id='',busy=0,again=0;try{old=JSON.parse(localStorage.qqd||'null')}catch(e){me.nostore=1}
  const put=()=>{try{localStorage.qqd=JSON.stringify(me)}catch(e){me.nostore=1}};
  const send=async d=>{await db.doc('data/users/'+id+'/d'+d.t).set(JSON.parse(JSON.stringify(d)))};
@@ -3951,7 +3953,7 @@ async function KOA_DL(first=[],force){
  /* keep this page as the whole game. When the store already holds a newer page, this one is the old "full" page: then nothing is thrown away */
  for(let i=0;i<20;i++){try{const p=await caches.open('koa-page'),h=await p.match('./'),t=h?await h.text():'';if(t){if(t.includes("KOA_V='"+KOA_V+"'")){await p.put('./full',new Response(t,{headers:{'content-type':'text/html;charset=utf-8'}}));KOA_clean()}return}}catch(e){return}await nap(3000)}}
 
-window.KOA_V='1229-2345';
+window.KOA_V='1230-0005';
 /* start: first the pictures of the menu pages, then the game itself */
 (async()=>{
  if(window.KOA_PC)return;
@@ -3961,7 +3963,7 @@ window.KOA_V='1229-2345';
  {let g={};const put=()=>{try{localStorage.qqg=JSON.stringify(g)}catch(e){}};try{g=JSON.parse(localStorage.qqg||'{}')}catch(e){}
   /* a page that starts again because the game was updated was not closed by the phone; the first start with this check gives back what such an update took */
   if(!g.v&&g.low>1){g.low=1;try{const s=JSON.parse(localStorage.qq);if(s.q===0){s.q=1;localStorage.qq=JSON.stringify(s)}}catch(e){}}
-  if(g.on&&g.v=='1229-2345'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1229-2345';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
+  if(g.on&&g.v=='1230-0005'){g.low=Math.min(3,Math.max(1,g.low??1)+1);window.KOA_CUT=1}g.v='1230-0005';window.KOA_LOW=g.low??(g.low=1);const on=v=>{g.on=v;put()};on(1);
   document.addEventListener('visibilitychange',()=>on(document.hidden?0:1));addEventListener('pagehide',()=>on(0));addEventListener('pageshow',()=>on(1));
   window.KOA_CUTL=()=>{if(window.KOA_LOW>2)return;g.low=window.KOA_LOW=Math.max(1,window.KOA_LOW)+1;put()}; // the graphics memory was full: smaller pictures from now on
   window.KOA_BIG=q=>{g.low=window.KOA_LOW=q>1?0:Math.min(1,window.KOA_LOW);put()}}
