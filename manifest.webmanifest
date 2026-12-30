@@ -1,6 +1,6 @@
 {
- "name": "KoA",
- "short_name": "KoA",
+ "name": "Kingdom of Ashes",
+ "short_name": "Kingdom of Ashes",
  "id": "./",
  "start_url": "./",
  "scope": "./",
@@ -13,17 +13,17 @@
  ],
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "icon-192.png?v=2",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=2",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "icon-mask.png",
+   "src": "icon-mask.png?v=2",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
