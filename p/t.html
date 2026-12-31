@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="az"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;background:#14100c;color:#f0e2c0;font:15px/1.35 system-ui,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}#u{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:12px}button{font:600 20px system-ui;padding:14px 34px;border:0;border-radius:10px;background:#a8371f;color:#fff}#r{position:fixed;inset:0;padding:10px 40px;font:13px/1.45 ui-monospace,monospace;background:#14100c;display:none;columns:2;white-space:pre-wrap}#p{position:fixed;left:0;bottom:0;height:5px;background:#e8a030;width:0}</style></head><body>
+<div id="u"><p>Sürət yoxlaması, təxminən 40 saniyə.<br>Telefona toxunma, sonda ekranın şəklini at.</p><button id="b">Başla</button></div><div id="r"></div><div id="p"></div>
+<script>
+const $=i=>document.getElementById(i),W=1232,H=540,wait=t=>new Promise(r=>setTimeout(r,t)),out=[];let nT=0;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* a picture with fine detail, like the pictures of the game */
+const tex=(w,h,a)=>{const c=mk(w,h),g=c.getContext('2d');const l=g.createLinearGradient(0,0,w,h);l.addColorStop(0,'#6a5a3a');l.addColorStop(1,'#2a3a5a');g.fillStyle=l;if(!a)g.fillRect(0,0,w,h);for(let i=0;i<w*h/90;i++){g.fillStyle='hsl('+(Math.random()*360|0)+' 40% '+(20+Math.random()*50|0)+'%)';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*9,2+Math.random()*9)}return c};
+/* own memory of the chip, the way the game keeps its pictures */
+const own=async c=>{const b=await new Promise(r=>c.toBlob(r)),i=await createImageBitmap(b);const o=new OffscreenCanvas(i.width,i.height);o.getContext('2d').drawImage(i,0,0);return o.transferToImageBitmap()};
+const time=(f,ms=800,warm=6)=>new Promise(r=>{let n=0,t0=0,l=0;const G=[],k=t=>{f(n);if(++n>warm){if(!t0)t0=t;else G.push(t-l);l=t;if(t-t0>ms&&G.length>5||G.length>150){r((l-t0)/G.length);return}}else l=t;requestAnimationFrame(k)};requestAnimationFrame(k)});
+/* more and more work until a picture needs over 34 ms, then the price of one unit */
+const price=async(f,n)=>{let a=0,ta=0;for(let i=0;i<9;i++){const t=await time(()=>f(n));if(t>34||i==8){if(!a||ta<17.5&&t<60){const t2=await time(()=>f(n*2));return(t2-t)/n}return(t-ta)/(n-a)}a=n;ta=t;n*=t<14?4:2}};
+const say=(k,v)=>{out.push(k+' '+v);$('p').style.width=++nT*4.5+'%'};
+async function go(){$('u').style.display='none';try{const e=document.documentElement;e.requestFullscreen&&await e.requestFullscreen()}catch(e){}await wait(700);
+ const F=new Float64Array(4096);let b=1e9;for(let r=0;r<14;r++){const t=performance.now();for(let i=0;i<2e6;i++){const k=i*31&4095,v=F[k]*.5+Math.sqrt(i&1023)*.7;F[k]=v>40?v-40:v}b=Math.min(b,performance.now()-t);if(r%4==3)await wait(20)}
+ let gl0='-';try{const g=mk(9,9).getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');gl0=g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)}catch(e){}
+ out.push((navigator.userAgent.match(/Android[^;)]*|[A-Za-z]+\/\d+/g)||[]).slice(0,9).join(' '),gl0,innerWidth+'x'+innerHeight+'@'+devicePixelRatio+' mem '+navigator.deviceMemory+' cores '+navigator.hardwareConcurrency,'cpu '+(4/b).toFixed(2));
+ const c=mk(W,H);document.body.prepend(c);const x=c.getContext('2d',{alpha:false});x.imageSmoothingEnabled=true;
+ const small=[];for(let i=0;i<60;i++)small.push(await own(tex(64,64,1)));const atlas=await own(tex(512,512,1)),one=await own(tex(W,H)),oneA=await own(tex(W,H,1)),big=await own(tex(2048,1200,1)),cvs=tex(W,H,1),scr=[];for(let i=0;i<20;i++)scr.push(tex(128,128,1));
+ const R=(i,m)=>(i*7919+m*31)%1009/1009;
+ say('refresh',(await time(()=>{x.fillRect(0,0,9,9)},700)).toFixed(1)+' ms');
+ x.globalAlpha=.9;
+ say('100 small, 60 pictures',(100*await price(n=>{for(let i=0;i<n;i++)x.drawImage(small[i%60],R(i,1)*W,R(i,2)*H,24,24)},200)).toFixed(2));
+ say('100 small, 1 picture',(100*await price(n=>{for(let i=0;i<n;i++)x.drawImage(atlas,(i%8)*64,(i>>3)%8*64,64,64,R(i,1)*W,R(i,2)*H,24,24)},200)).toFixed(2));
+ say('100 small, turned+save',(100*await price(n=>{for(let i=0;i<n;i++){x.save();x.translate(R(i,1)*W,R(i,2)*H);x.rotate(i);x.drawImage(small[i%60],0,0,24,24);x.restore()}},200)).toFixed(2));
+ say('100 small, from canvas',(100*await price(n=>{for(let i=0;i<n;i++)x.drawImage(scr[i%20],R(i,1)*W,R(i,2)*H,24,24)},200)).toFixed(2));
+ x.globalAlpha=1;
+ say('screen 1:1 solid',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(one,0,0)},4)).toFixed(2));
+ say('screen 1:1 clear',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(oneA,0,0)},4)).toFixed(2));
+ say('screen moved .5',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(oneA,.5,.5)},4)).toFixed(2));
+ say('screen 2x smaller',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(big,0,0,2048,1200,0,0,1024,600)},4)).toFixed(2));
+ say('screen bigger',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(atlas,0,0,300,130,0,0,W,H)},4)).toFixed(2));
+ say('screen from canvas',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(cvs,0,0)},4)).toFixed(2));
+ say('screen lighter',(await price(n=>{x.globalCompositeOperation='lighter';x.globalAlpha=.05;for(let i=0;i<n;i++)x.drawImage(oneA,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1},4)).toFixed(2));
+ say('repaint 128 canvas',(await price(n=>{for(let i=0;i<n;i++){const k=scr[i%20],g=k.getContext('2d');g.drawImage(atlas,0,0,128,128,0,0,128,128);x.drawImage(k,R(i,1)*W,R(i,2)*H)}},4)).toFixed(2));
+ say('repaint half canvas',(await price(n=>{const g=cvs.getContext('2d');for(let i=0;i<n;i++){g.drawImage(atlas,0,0,300,130,0,0,W/2,H/2);x.drawImage(cvs,0,0,W/2,H/2,0,0,W/2,H/2)}},2)).toFixed(2));
+ {const D=[];for(let i=0;i<6;i++){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;will-change:transform;background:linear-gradient(#0003,#a313)';D.push(d)}const a=await time(()=>{x.fillRect(0,0,9,9)},600);D.forEach(d=>document.body.append(d));const z=await time(()=>{x.fillRect(0,0,9,9)},800);D.forEach(d=>d.remove());say('6 page layers',(z-a).toFixed(2))}
+ {c.width=739;c.height=324;x.imageSmoothingEnabled=true;say('small screen clear',(await price(n=>{for(let i=0;i<n;i++)x.drawImage(oneA,0,0)},8)).toFixed(2))}
+ c.remove();c.width=c.height=0;
+ /* the same by the short way to the chip */
+ try{const d=mk(W,H);document.body.prepend(d);const g=d.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false});const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec4 a;varying vec2 u;void main(){u=a.zw;gl_Position=vec4(a.xy*2.-1.,0.,1.);}'));g.attachShader(P,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,u);}'));g.linkProgram(P);g.useProgram(P);
+  const T=(s,mip)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_NEAREST:g.LINEAR);if(mip)g.generateMipmap(g.TEXTURE_2D);return t};
+  const B=g.createBuffer(),A=new Float32Array(24*300000);g.bindBuffer(g.ARRAY_BUFFER,B);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'a');const L=g.getAttribLocation(P,'a');g.enableVertexAttribArray(L);g.vertexAttribPointer(L,4,g.FLOAT,false,0,0);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+  let n_=0;const q=(X,Y,w,h,u,v,s,t)=>{A.set([X,Y,u,v,X+w,Y,s,v,X,Y+h,u,t,X+w,Y,s,v,X+w,Y+h,s,t,X,Y+h,u,t],n_*24);n_++},fl=()=>{g.bufferData(g.ARRAY_BUFFER,A.subarray(0,n_*24),g.STREAM_DRAW);g.drawArrays(g.TRIANGLES,0,n_*6);n_=0};
+  const tA=T(tex(512,512,1)),tO=T(tex(W,H,1)),tB=T(tex(2048,1024,1),1),tC=T(tex(2048,1024,1));
+  g.bindTexture(g.TEXTURE_2D,tA);say('GL 100 small',(100*await price(n=>{for(let i=0;i<n;i++)q(R(i,1),R(i,2),24/W,24/H,(i%8)/8,0,(i%8+1)/8,.125);fl()},1000)).toFixed(3));
+  g.bindTexture(g.TEXTURE_2D,tO);say('GL screen 1:1',(await price(n=>{for(let i=0;i<n;i++)q(0,0,1,1,0,0,1,1);fl()},4)).toFixed(2));
+  g.bindTexture(g.TEXTURE_2D,tC);say('GL screen 2x smaller',(await price(n=>{for(let i=0;i<n;i++)q(0,0,1,1,0,0,1,1);fl()},4)).toFixed(2));
+  g.bindTexture(g.TEXTURE_2D,tB);say('GL same, mip',(await price(n=>{for(let i=0;i<n;i++)q(0,0,1,1,0,0,1,1);fl()},4)).toFixed(2));d.remove()}catch(e){say('GL','error '+e.message)}
+ $('p').style.width=0;$('r').textContent=out.join('\n')+'\n\nHazırdır. Bu ekranın şəklini at.';$('r').style.display='block';window.DONE=out}
+$('b').onclick=go;
+</script></body></html>
